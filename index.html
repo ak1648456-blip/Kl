@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Dialer</title>
+<style>
+body { font-family: Arial; text-align:center; padding:30px; }
+#display { font-size:28px; margin:20px; border:1px solid #000; padding:10px; }
+button { width:60px; height:60px; margin:5px; font-size:18px; }
+#popup {
+  display:none;
+  position:fixed;
+  top:30%;
+  left:50%;
+  transform:translate(-50%,-30%);
+  background:#fff;
+  padding:20px;
+  border:2px solid black;
+}
+</style>
+</head>
+<body>
+
+<h2>Company Dialer</h2>
+
+<div id="display"></div>
+
+<div>
+<button onclick="addNumber('1')">1</button>
+<button onclick="addNumber('2')">2</button>
+<button onclick="addNumber('3')">3</button><br>
+<button onclick="addNumber('4')">4</button>
+<button onclick="addNumber('5')">5</button>
+<button onclick="addNumber('6')">6</button><br>
+<button onclick="addNumber('7')">7</button>
+<button onclick="addNumber('8')">8</button>
+<button onclick="addNumber('9')">9</button><br>
+<button onclick="addNumber('*')">*</button>
+<button onclick="addNumber('0')">0</button>
+<button onclick="addNumber('#')">#</button>
+</div>
+
+<br>
+
+<button onclick="startCall()" style="background:green;color:white;">📞 Call</button>
+<button onclick="clearNumber()">Clear</button>
+
+<h3 id="timer">00:00</h3>
+
+<div id="popup">
+<h3>Call Feedback</h3>
+
+<select id="feedback">
+<option>Interested</option>
+<option>Not Interested</option>
+<option>Follow Up</option>
+<option>No Response</option>
+</select>
+
+<select id="status">
+<option>Connected</option>
+<option>Not Connected</option>
+</select>
+
+<br><br>
+<button onclick="submitFeedback()">Submit</button>
+</div>
+
+<script>
+
+let number = "";
+let timerInterval;
+let seconds = 0;
+let callStarted = false;
+let startTime;
+
+function addNumber(num){
+  number += num;
+  document.getElementById("display").innerText = number;
+}
+
+function clearNumber(){
+  number = "";
+  document.getElementById("display").innerText = "";
+}
+
+function startCall(){
+
+  if(number == ""){
+    alert("Enter number");
+    return;
+  }
+
+  callStarted = true;
+  startTime = new Date();
+  seconds = 0;
+
+  timerInterval = setInterval(()=>{
+    seconds++;
+    let m = Math.floor(seconds/60);
+    let s = seconds % 60;
+    document.getElementById("timer").innerText =
+      (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  },1000);
+
+  window.location.href = "tel:" + number;
+}
+
+// Detect return to browser after call
+document.addEventListener("visibilitychange", function() {
+  if (!document.hidden && callStarted) {
+    document.getElementById("popup").style.display = "block";
+  }
+});
+
+function submitFeedback(){
+  clearInterval(timerInterval);
+  callStarted = false;
+
+  let endTime = new Date();
+
+  let data = {
+    number: number,
+    startTime: startTime.toLocaleTimeString(),
+    endTime: endTime.toLocaleTimeString(),
+    feedback: document.getElementById("feedback").value,
+    status: document.getElementById("status").value
+  };
+
+  console.log(data); // yaha hum sheet integration add kar sakte hain
+
+  alert("Feedback Saved");
+  document.getElementById("popup").style.display = "none";
+  clearNumber();
+  document.getElementById("timer").innerText = "00:00";
+}
+
+</script>
+
+</body>
+</html>
